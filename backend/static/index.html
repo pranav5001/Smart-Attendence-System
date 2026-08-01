@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Sync — Smart Attendance App</title>
+  <link rel="stylesheet" href="/static/styles.css?v=9.0.0">
+
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- SPLASH SCREEN: COLLEGE BUILDING STRUCTURE -->
+  <div id="splash-screen" class="splash-container">
+    <div class="glow-bg" id="glow-bg"></div>
+    <div class="college-wrapper" onclick="triggerCollegeLight()">
+      <div class="college-building" id="college-building">
+        <svg viewBox="0 0 400 220" class="college-svg" id="college-svg">
+          <!-- Roof / Clock Dome -->
+          <path d="M 180 50 L 200 20 L 220 50 Z" class="structure-roof" />
+          <circle cx="200" cy="40" r="8" class="clock-face" />
+
+          <!-- Main Central Tower Block -->
+          <rect x="165" y="50" width="70" height="130" class="building-block tower-block" />
+
+          <!-- Left Classroom Wing -->
+          <rect x="45" y="90" width="120" height="90" class="building-block wing-block" />
+
+          <!-- Right Classroom Wing -->
+          <rect x="235" y="90" width="120" height="90" class="building-block wing-block" />
+          
+          <!-- Grand Entrance Pillars & Arch -->
+          <path d="M 175 180 L 175 130 Q 200 115 225 130 L 225 180 Z" class="entrance-arch" />
+          <rect x="160" y="130" width="10" height="50" class="pillar" />
+          <rect x="230" y="130" width="10" height="50" class="pillar" />
+          <rect x="185" y="145" width="30" height="35" class="entrance-door" />
+          
+          <!-- Windows Grids - Left Wing -->
+          <rect x="60" y="105" width="22" height="25" rx="3" class="window win-1" />
+          <rect x="94" y="105" width="22" height="25" rx="3" class="window win-2" />
+          <rect x="128" y="105" width="22" height="25" rx="3" class="window win-3" />
+          <rect x="60" y="140" width="22" height="25" rx="3" class="window win-4" />
+          <rect x="94" y="140" width="22" height="25" rx="3" class="window win-5" />
+          <rect x="128" y="140" width="22" height="25" rx="3" class="window win-6" />
+
+          <!-- Windows Grids - Right Wing -->
+          <rect x="250" y="105" width="22" height="25" rx="3" class="window win-7" />
+          <rect x="284" y="105" width="22" height="25" rx="3" class="window win-8" />
+          <rect x="318" y="105" width="22" height="25" rx="3" class="window win-9" />
+          <rect x="250" y="140" width="22" height="25" rx="3" class="window win-10" />
+          <rect x="284" y="140" width="22" height="25" rx="3" class="window win-11" />
+          <rect x="318" y="140" width="22" height="25" rx="3" class="window win-12" />
+
+          <!-- Tower Windows -->
+          <rect x="180" y="65" width="16" height="20" rx="2" class="window win-13" />
+          <rect x="204" y="65" width="16" height="20" rx="2" class="window win-14" />
+          <rect x="180" y="95" width="16" height="20" rx="2" class="window win-15" />
+          <rect x="204" y="95" width="16" height="20" rx="2" class="window win-16" />
+
+          <!-- Ground Steps -->
+          <rect x="30" y="180" width="340" height="10" class="ground-step" />
+          <rect x="15" y="190" width="370" height="14" rx="2" class="ground-base" />
+        </svg>
+      </div>
+      <p class="splash-hint" id="splash-hint"><i class="fa-solid fa-building-columns"></i> Tap the College Campus to enter</p>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="screen hidden">
+    <div class="login-card">
+      <div class="logo-badge">
+        <i class="fa-solid fa-face-smile"></i>
+      </div>
+      <h1>Face Sync</h1>
+      <p class="subtitle">Smart Biometric Attendance System</p>
+
+      <div class="role-grid">
+        <div class="role-card" onclick="openPinModal('teacher')">
+          <div class="role-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+          <h3>Class Teacher</h3>
+          <p>Mark Attendance via Face Detection</p>
+        </div>
+        <div class="role-card" onclick="openPinModal('manager')">
+          <div class="role-icon"><i class="fa-solid fa-user-shield"></i></div>
+          <h3>Manager</h3>
+          <p>Register Students, Roster & Analytics</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN VERIFICATION MODAL -->
+  <div id="pin-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="pin-modal-title">Enter PIN</h3>
+        <button class="close-btn" onclick="closePinModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="pin-input" maxlength="4" placeholder="••••" autofocus oninput="checkAutoPinSubmit()">
+        <p id="pin-error" class="error-msg hidden"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePinModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="verifyPin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP PORTAL -->
+  <div id="app-portal" class="screen hidden">
+    <!-- TOP NAVBAR -->
+    <header class="navbar">
+      <div class="brand">
+        <i class="fa-solid fa-face-smile brand-icon"></i>
+        <div class="brand-text">
+          <h2>Face Sync</h2>
+          <span id="role-badge" class="badge">Teacher Portal</span>
+        </div>
+      </div>
+      <div class="header-clock">
+        <i class="fa-regular fa-clock"></i>
+        <span id="live-datetime">Loading Date & Time...</span>
+      </div>
+      <button type="button" id="logout-btn" class="logout-btn" onclick="window.logout();"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </header>
+
+    <!-- TEACHER DASHBOARD VIEW (EXCLUSIVE FACE DETECTION ATTENDANCE MARKING) -->
+    <main id="teacher-view" class="portal-view hidden">
+      <div class="session-banner">
+        <div>
+          <span class="pulse-dot"></span>
+          <strong>CLASSROOM ATTENDANCE SESSION #101</strong> • Section: CS-A
+        </div>
+        <div class="present-pill">
+          <i class="fa-solid fa-circle-check"></i> Present: <span id="present-count">0</span>
+        </div>
+      </div>
+
+      <div class="attendance-grid">
+        <!-- Camera Feed Container -->
+        <div class="scanner-card">
+          <div class="camera-viewport" id="camera-viewport">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+            <div id="scanner-overlay" class="scanner-overlay">
+              <div class="scan-frame"></div>
+              <p id="scan-status"><i class="fa-solid fa-video"></i> Align student face inside frame</p>
+            </div>
+          </div>
+          <div class="scanner-controls">
+            <button class="btn btn-primary" onclick="startCamera()"><i class="fa-solid fa-video"></i> Start Camera</button>
+            <button class="btn btn-accent" onclick="captureAndMark()"><i class="fa-solid fa-bolt"></i> Detect Face & Mark Attendance</button>
+            <label class="btn btn-secondary upload-btn">
+              <i class="fa-solid fa-upload"></i> Upload Frame
+              <input type="file" id="frame-upload-input" accept="image/*" onchange="uploadAndMark(event)" hidden>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live Feed -->
+        <div class="feed-card">
+          <h3><i class="fa-solid fa-list-check"></i> Recognized Attendance Feed</h3>
+          <div id="matched-feed" class="feed-list">
+            <p class="empty-state">No students marked present yet. Point camera at student faces to recognize.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MANAGER DASHBOARD VIEW (ANALYTICS, ROSTER & STUDENT REGISTRATION) -->
+    <main id="manager-view" class="portal-view hidden">
+      <div class="tab-header">
+        <button class="tab-btn active" onclick="switchManagerTab('logs')"><i class="fa-solid fa-chart-pie"></i> Analytics & Logs</button>
+        <button class="tab-btn" onclick="switchManagerTab('roster')"><i class="fa-solid fa-users"></i> Student Roster</button>
+        <button class="tab-btn" onclick="switchManagerTab('register')"><i class="fa-solid fa-user-plus"></i> Register Student</button>
+      </div>
+
+      <!-- TAB 1: ANALYTICS & LOGS -->
+      <section id="manager-tab-logs" class="tab-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-title">Total Enrolled</span>
+            <span class="stat-value" id="stat-total">0</span>
+            <i class="fa-solid fa-users stat-icon"></i>
+          </div>
+          <div class="stat-card success">
+            <span class="stat-title">Present Today</span>
+            <span class="stat-value" id="stat-present">0</span>
+            <i class="fa-solid fa-circle-check stat-icon"></i>
+          </div>
+          <div class="stat-card warning">
+            <span class="stat-title">Absent Today</span>
+            <span class="stat-value" id="stat-absent">0</span>
+            <i class="fa-solid fa-circle-xmark stat-icon"></i>
+          </div>
+          <div class="stat-card primary">
+            <span class="stat-title">Attendance Rate</span>
+            <span class="stat-value" id="stat-rate">0%</span>
+            <i class="fa-solid fa-chart-line stat-icon"></i>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Recent Attendance Logs</h3>
+            <button class="btn btn-secondary btn-sm" onclick="loadManagerData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Roll Number</th>
+                  <th>Section</th>
+                  <th>Marked Date & Time</th>
+                  <th>Match Confidence</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr><td colspan="6" class="text-center">Loading logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ROSTER -->
+      <section id="manager-tab-roster" class="tab-content hidden">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Enrolled Student Roster</h3>
+            <input type="text" id="roster-search" class="search-input" placeholder="Search by name or roll..." oninput="filterRoster()">
+          </div>
+          <div id="roster-grid" class="roster-grid">
+            <p class="empty-state">Loading roster...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REGISTER STUDENT (MANAGER PRIVILEGE ONLY) -->
+      <section id="manager-tab-register" class="tab-content hidden">
+        <div class="register-card">
+          <h2>Register New Student (Manager Access Only)</h2>
+          <p class="subtitle">Capture student face photo & extract 128-dimension biometric vector.</p>
+
+          <form id="register-form" onsubmit="handleRegisterSubmit(event)">
+            <div class="photo-picker-section">
+              <div class="photo-preview-circle" id="photo-preview-box">
+                <i class="fa-solid fa-user-astronaut placeholder-icon"></i>
+                <img id="preview-img" class="hidden" alt="Student Preview">
+              </div>
+              <div class="photo-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="snapshotWebcamForRegister()"><i class="fa-solid fa-camera"></i> Snapshot WebCam</button>
+                <label class="btn btn-secondary btn-sm">
+                  <i class="fa-solid fa-image"></i> Pick Image
+                  <input type="file" id="student-photo-input" accept="image/*" onchange="previewSelectedPhoto(event)" hidden>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fa-solid fa-id-card"></i> Roll Number</label>
+              <input type="text" id="reg-roll" placeholder="e.g. CS-2026-001" required>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fa-solid fa-user"></i> Full Name</label>
+              <input type="text" id="reg-name" placeholder="e.g. Alex Morgan" required>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fa-solid fa-layer-group"></i> Class / Section</label>
+              <input type="text" id="reg-class" value="CS-A" required>
+            </div>
+
+            <button type="submit" id="btn-submit-register" class="btn btn-primary btn-block">
+              <i class="fa-solid fa-user-check"></i> Register Student & Save Biometric Vector
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=9.0.0"></script>
+</body>
+</html>
+
+
+
