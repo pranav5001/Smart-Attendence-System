@@ -1,0 +1,9 @@
+# Netlify Configuration for Smart Attendance System
+[build]
+  publish = "backend/static"
+
+# Single-page application fallback redirect
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
